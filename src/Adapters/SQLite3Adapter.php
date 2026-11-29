@@ -131,15 +131,15 @@ class SQLite3Adapter extends AdapterAbstract
     public function statement(DialectInterface $dialect, Statement $statement, bool $emulatePrepare): SQLite3Result
     {
         if ($emulatePrepare) {
-            return $this->query($statement->toSql($dialect));
+            return $this->query($statement->rawSql($dialect));
         }
 
         $start = microtime(true);
 
         try {
-            $sqlite3Stmt = $this->sqlite3->prepare($statement->query);
+            $sqlite3Stmt = $this->sqlite3->prepare($statement->statement);
         } catch (Throwable $exception) {
-            $this->debug(fn (): string => $statement->toSql($dialect), $start, $exception);
+            $this->debug(fn (): string => $statement->rawSql($dialect), $start, $exception);
 
             throw $exception;
         }
@@ -165,12 +165,12 @@ class SQLite3Adapter extends AdapterAbstract
         try {
             $sqlite3Result = $sqlite3Stmt->execute();
         } catch (Throwable $exception) {
-            $this->debug(fn (): string => $statement->toSql($dialect), $start, $exception);
+            $this->debug(fn (): string => $statement->rawSql($dialect), $start, $exception);
 
             throw $exception;
         }
 
-        $this->debug(fn (): string => $statement->toSql($dialect), $start);
+        $this->debug(fn (): string => $statement->rawSql($dialect), $start);
 
         return new SQLite3Result($sqlite3Result);
     }

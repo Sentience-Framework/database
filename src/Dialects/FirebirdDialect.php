@@ -52,7 +52,7 @@ class FirebirdDialect extends SQLDialect
         $query = sprintf(
             'EXECUTE BLOCK AS BEGIN IF(NOT EXISTS(SELECT 1 FROM rdb$relations WHERE rdb$relation_name = %s)) THEN BEGIN EXECUTE STATEMENT %s; END END',
             $this->escapeString($table),
-            $this->escapeString($createTableQuery->toSql($this))
+            $this->escapeString($createTableQuery->rawSql($this))
         );
 
         return new Statement($query);
@@ -78,7 +78,7 @@ class FirebirdDialect extends SQLDialect
         $query = sprintf(
             'EXECUTE BLOCK AS BEGIN IF(EXISTS(SELECT 1 FROM rdb$relations WHERE rdb$relation_name = %s)) THEN BEGIN EXECUTE STATEMENT %s; END END',
             $this->escapeString($table),
-            $this->escapeString($dropTableQuery->toSql($this))
+            $this->escapeString($dropTableQuery->rawSql($this))
         );
 
         return new Statement($query);

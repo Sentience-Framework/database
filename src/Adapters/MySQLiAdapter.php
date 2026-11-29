@@ -120,15 +120,15 @@ class MySQLiAdapter extends AdapterAbstract
         $statement->namedParamsToQuestionMarks();
 
         if ($emulatePrepare) {
-            return $this->query($statement->toSql($dialect));
+            return $this->query($statement->rawSql($dialect));
         }
 
         $start = microtime(true);
 
         try {
-            $mysqliStmt = $this->mysqli->prepare($statement->query);
+            $mysqliStmt = $this->mysqli->prepare($statement->statement);
         } catch (Throwable $exception) {
-            $this->debug(fn (): string => $statement->toSql($dialect), $start, $exception);
+            $this->debug(fn (): string => $statement->rawSql($dialect), $start, $exception);
 
             throw $exception;
         }
@@ -164,14 +164,14 @@ class MySQLiAdapter extends AdapterAbstract
         try {
             $mysqliStmt->execute();
         } catch (Throwable $exception) {
-            $this->debug(fn (): string => $statement->toSql($dialect), $start, $exception);
+            $this->debug(fn (): string => $statement->rawSql($dialect), $start, $exception);
 
             throw $exception;
         }
 
         $mysqliResult = $mysqliStmt->get_result();
 
-        $this->debug(fn (): string => $statement->toSql($dialect), $start);
+        $this->debug(fn (): string => $statement->rawSql($dialect), $start);
 
         return new MySQLiResult($mysqliResult);
     }

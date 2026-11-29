@@ -57,7 +57,7 @@ class SQLServerDialect extends SQLDialect
         $query = sprintf(
             "IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = %s AND schema_id = SCHEMA_ID('dbo')) BEGIN %s END",
             $this->escapeString($table),
-            $createTableQuery->toSql($this)
+            $createTableQuery->rawSql($this)
         );
 
         return new Statement($query, $createTableQuery->params);
@@ -83,7 +83,7 @@ class SQLServerDialect extends SQLDialect
         $query = sprintf(
             "IF EXISTS (SELECT 1 FROM sys.tables WHERE name = %s AND schema_id = SCHEMA_ID('dbo')) BEGIN %s END",
             $this->escapeString($table),
-            $dropTableQuery->toSql($this)
+            $dropTableQuery->rawSql($this)
         );
 
         return new Statement($query, $dropTableQuery->params);

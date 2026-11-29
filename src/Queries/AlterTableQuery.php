@@ -23,7 +23,7 @@ class AlterTableQuery extends SchemaQuery
         $statements = $this->toStatement();
 
         return array_map(
-            fn (Statement $statement): string => $statement->toSql($this->dialect),
+            fn (Statement $statement): string => $statement->rawSql($this->dialect),
             $statements
         );
     }

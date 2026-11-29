@@ -23,7 +23,7 @@ class RawCondition extends Statement
         return new Condition(
             ConditionEnum::Raw,
             null,
-            Query::expression($this->query, $this->params),
+            Query::expression($this->statement, $this->params),
             $this->chain
         );
     }

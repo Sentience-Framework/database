@@ -35,7 +35,7 @@ class OCIDialect extends SQLDialect
 
         $query = sprintf(
             'BEGIN EXECUTE IMMEDIATE %s; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -955 THEN RAISE; END IF; END;',
-            $this->escapeString($createTableQuery->toSql($this))
+            $this->escapeString($createTableQuery->rawSql($this))
         );
 
         return new Statement($query);
@@ -56,7 +56,7 @@ class OCIDialect extends SQLDialect
 
         $query = sprintf(
             'BEGIN EXECUTE IMMEDIATE %s; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;',
-            $this->escapeString($dropTableQuery->toSql($this))
+            $this->escapeString($dropTableQuery->rawSql($this))
         );
 
         return new Statement($query);

@@ -60,7 +60,7 @@ class SQLiteDialect extends SQLDialect
         );
 
         if ($this->options[static::OPTIONS_STRICT] ?? false) {
-            $statement->query .= ' STRICT';
+            $statement->statement .= ' STRICT';
         }
 
         return $statement;

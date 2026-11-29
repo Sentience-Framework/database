@@ -30,6 +30,6 @@ class Expression implements Sql
             $this->params($dialect)
         );
 
-        return $statement->toSql($dialect);
+        return $statement->rawSql($dialect);
     }
 }

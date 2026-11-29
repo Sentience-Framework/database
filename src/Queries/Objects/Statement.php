@@ -5,8 +5,9 @@ namespace Sentience\Database\Queries\Objects;
 use Throwable;
 use Sentience\Database\Dialects\DialectInterface;
 use Sentience\Database\Exceptions\StatementException;
+use Sentience\Database\Queries\Interfaces\Sql;
 
-class Statement
+class Statement implements Sql
 {
     public const string INI_PCRE_JIT = 'pcre.jit';
     public const string INI_PCRE_BACKTRACE_LIMIT = 'pcre.backtrack_limit';
@@ -14,67 +15,25 @@ class Statement
     public const string REGEX_PATTERN = '/(?:\'(?:\\\\.|[^\\\\\'])*\'|\"(?:\\\\.|[^\\\\\"])*\"|\`(?:\\\\.|[^\\\\\`])*\`|\[(?:\\\\.|[^\[\]])*?\]|(\?)|(?<!\:)(\:\w+)(?=(?:[^\'\"\`\[\]]|\'(?:\\\\.|[^\\\\\'])*\'|\"(?:\\\\.|[^\\\\\"])*\"|\`(?:\\\\.|[^\\\\\`])*\`|\[(?:\\\\.|[^\[\]])*?\])*$)|(?:\-\-[^\r\n]*|\/\*[\s\S]*?\*\/|\#.*))/m';
 
     public function __construct(
-        public string $query,
+        public string $statement,
         public array $params = []
     ) {
     }
 
-    public function namedParamsToQuestionMarks(): static
+    public function sql(DialectInterface $dialect): string
     {
-        if (count($this->params) == 0) {
-            return $this;
-        }
-
-        $params = [];
-
-        $index = 0;
-
-        $query = $this->pregReplaceCallback(
-            static::REGEX_PATTERN,
-            function (array $match) use (&$params, &$index): string {
-                [$sql, $questionMark, $namedParam] = $match;
-
-                if ($questionMark) {
-                    if (!array_key_exists($index, $this->params)) {
-                        throw new StatementException('question mark and param count do not match');
-                    }
-
-                    $params[] = $this->params[$index];
-
-                    $index++;
-
-                    return $questionMark;
-                }
-
-                if ($namedParam) {
-                    if (!array_key_exists($namedParam, $this->params)) {
-                        throw new StatementException("named param {$namedParam} does not exist");
-                    }
-
-                    $params[] = $this->params[$namedParam];
-
-                    return '?';
-                }
-
-                return $sql;
-            },
-            $this->query
-        );
-
-        if (count($params) == 0) {
-            return $this;
-        }
-
-        $this->query = $query;
-        $this->params = $params;
-
-        return $this;
+        return $this->statement;
     }
 
-    public function toSql(DialectInterface $dialect): string
+    public function params(DialectInterface $dialect): array
+    {
+        return $this->params;
+    }
+
+    public function rawSql(DialectInterface $dialect): string
     {
         if (count($this->params) == 0) {
-            return $this->query;
+            return $this->statement;
         }
 
         $questionMarks = [];
@@ -115,8 +74,60 @@ class Statement
 
                 return $sql;
             },
-            $this->query
+            $this->statement
         );
+    }
+
+    public function namedParamsToQuestionMarks(): static
+    {
+        if (count($this->params) == 0) {
+            return $this;
+        }
+
+        $params = [];
+
+        $index = 0;
+
+        $statement = $this->pregReplaceCallback(
+            static::REGEX_PATTERN,
+            function (array $match) use (&$params, &$index): string {
+                [$sql, $questionMark, $namedParam] = $match;
+
+                if ($questionMark) {
+                    if (!array_key_exists($index, $this->params)) {
+                        throw new StatementException('question mark and param count do not match');
+                    }
+
+                    $params[] = $this->params[$index];
+
+                    $index++;
+
+                    return $questionMark;
+                }
+
+                if ($namedParam) {
+                    if (!array_key_exists($namedParam, $this->params)) {
+                        throw new StatementException("named param {$namedParam} does not exist");
+                    }
+
+                    $params[] = $this->params[$namedParam];
+
+                    return '?';
+                }
+
+                return $sql;
+            },
+            $this->statement
+        );
+
+        if (count($params) == 0) {
+            return $this;
+        }
+
+        $this->statement = $statement;
+        $this->params = $params;
+
+        return $this;
     }
 
     protected function pregReplaceCallback(string $pattern, callable $callback, string $subject): string

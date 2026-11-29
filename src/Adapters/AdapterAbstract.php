@@ -122,7 +122,7 @@ abstract class AdapterAbstract implements AdapterInterface
             return;
         }
 
-        $this->exec($dialect->beginTransaction($name)->toSql($dialect));
+        $this->exec($dialect->beginTransaction($name)->rawSql($dialect));
 
         $this->inTransaction = true;
     }
@@ -134,7 +134,7 @@ abstract class AdapterAbstract implements AdapterInterface
         }
 
         try {
-            $this->exec($dialect->commitTransaction($name)->toSql($dialect));
+            $this->exec($dialect->commitTransaction($name)->rawSql($dialect));
         } catch (Throwable $exception) {
             throw $exception;
         } finally {
@@ -149,7 +149,7 @@ abstract class AdapterAbstract implements AdapterInterface
         }
 
         try {
-            $this->exec($dialect->rollbackTransaction($name)->toSql($dialect));
+            $this->exec($dialect->rollbackTransaction($name)->rawSql($dialect));
         } catch (Throwable $exception) {
             throw $exception;
         } finally {
@@ -167,7 +167,7 @@ abstract class AdapterAbstract implements AdapterInterface
             return;
         }
 
-        $this->exec($dialect->beginSavepoint($name)->toSql($dialect));
+        $this->exec($dialect->beginSavepoint($name)->rawSql($dialect));
     }
 
     public function commitSavepoint(DialectInterface $dialect, string $name): void
@@ -180,7 +180,7 @@ abstract class AdapterAbstract implements AdapterInterface
             return;
         }
 
-        $this->exec($dialect->commitSavepoint($name)->toSql($dialect));
+        $this->exec($dialect->commitSavepoint($name)->rawSql($dialect));
     }
 
     public function rollbackSavepoint(DialectInterface $dialect, string $name): void
@@ -193,7 +193,7 @@ abstract class AdapterAbstract implements AdapterInterface
             return;
         }
 
-        $this->exec($dialect->rollbackSavepoint($name)->toSql($dialect));
+        $this->exec($dialect->rollbackSavepoint($name)->rawSql($dialect));
     }
 
     public function inTransaction(): bool

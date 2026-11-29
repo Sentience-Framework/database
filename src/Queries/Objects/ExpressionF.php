@@ -102,8 +102,8 @@ class ExpressionF implements Sql
 
                 array_push($this->params, ...$statement->params);
 
-                $this->sql .= $statement->query;
-                $this->rawSql .= $statement->toSql($dialect);
+                $this->sql .= $statement->statement;
+                $this->rawSql .= $statement->rawSql($dialect);
             } elseif ($value instanceof Sql) {
                 array_push($this->params, ...$value->params($dialect));
 
