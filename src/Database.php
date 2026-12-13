@@ -3,7 +3,6 @@
 namespace Sentience\Database;
 
 use Closure;
-use PDO;
 use Sentience\Database\Databases\DatabaseAbstract;
 use Sentience\Database\Sockets\SocketAbstract;
 
@@ -40,7 +39,7 @@ class Database extends DatabaseAbstract
         $drivers = [];
 
         if (class_exists('PDO')) {
-            foreach (PDO::getAvailableDrivers() as $pdoDriver) {
+            foreach (\PDO::getAvailableDrivers() as $pdoDriver) {
                 $driver = Driver::tryFrom($pdoDriver);
 
                 if (!$driver) {
